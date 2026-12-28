@@ -1,0 +1,14 @@
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { createDB } from './sqlite-adapter.mjs';
+import worker from '../src/worker.js';
+mkdirSync('.data',{recursive:true,mode:0o700});
+const keyPath='.data/setup-key';
+if(!existsSync(keyPath))writeFileSync(keyPath,randomBytes(32).toString('hex'),{mode:0o600});
+const token=readFileSync(keyPath,'utf8').trim();
+const DB=createDB('.data/local.sqlite');
+const assets={async fetch(req){const p=new URL(req.url).pathname;const routes={'/':['index.html','text/html; charset=utf-8'],'/index.html':['index.html','text/html; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8']};const f=routes[p];if(!f)return new Response('Not found',{status:404});return new Response(readFileSync(new URL('../public/'+f[0],import.meta.url)),{headers:{'Content-Type':f[1]}});}};
+const port=Number(process.env.PORT||8787);
+const server=createServer(async(req,res)=>{try{const chunks=[];let total=0;for await(const chunk of req){total+=chunk.length;if(total>16384){res.writeHead(413);res.end('Request too large');return;}chunks.push(chunk);}const headers=new Headers();for(const [k,v] of Object.entries(req.headers))if(v!==undefined)headers.set(k,Array.isArray(v)?v.join(', '):v);const request=new Request('http://127.0.0.1:'+port+req.url,{method:req.method,headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})});const result=await worker.fetch(request,{DB,ASSETS:assets,SETUP_TOKEN:token});res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch(e){console.error(e.message);res.writeHead(500);res.end('Local server error');}});
+server.listen(port,'127.0.0.1',()=>{console.log('\nTableTalk local pilot running at http://127.0.0.1:'+port);console.log('First-time setup key (keep private): '+token);console.log('Data remains in .data/ (not committed). Press Ctrl+C to stop.\n');});

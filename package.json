@@ -1,0 +1,1 @@
+{"name":"restaurant-chatbot","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node scripts/local.mjs","test":"node --test tests/*.test.mjs","check":"node --check src/worker.js && node --check public/app.js && node --check scripts/local.mjs"},"engines":{"node":">=24"}}
