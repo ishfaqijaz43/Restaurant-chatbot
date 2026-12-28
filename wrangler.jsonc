@@ -3,6 +3,6 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-28",
   "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": true},
-  "d1_databases": [{"binding": "DB", "database_name": "restaurant-chatbot-db", "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID", "migrations_dir": "migrations"}],
+  "d1_databases": [{"binding": "DB", "database_name": "restaurant-chatbot-db", "database_id": "49fe1e80-6e45-4668-a4ba-e6764f2aad44", "migrations_dir": "migrations"}],
   "observability": {"enabled": true, "logs": {"enabled": true, "head_sampling_rate": 0.1}, "traces": {"enabled": true, "head_sampling_rate": 0.01}}
 }
