@@ -29,6 +29,13 @@ test('signed WhatsApp test events, routing, idempotency, customer isolation, ord
   await send(event('MENU',{from:'923001234569'}));
   await send(event('MENU',{timestamp:Math.floor(Date.now()/1000)-24*3600}));
   assert.equal(outgoing.length,0);
+  const stages=await DB.prepare('SELECT stage,total FROM wa_diagnostics').all();
+  const counts=Object.fromEntries(stages.results.map(row=>[row.stage,row.total]));
+  assert.equal(counts.signature_verified,3);
+  assert.equal(counts.phone_number_id_mismatch,1);
+  assert.equal(counts.sender_not_allowlisted,1);
+  assert.equal(counts.timestamp_out_of_range,1);
+  assert.equal(counts.signature_rejected,undefined);
   env.WA_TEST_ENABLED='false';await send(event('MENU'));assert.equal(outgoing.length,0);env.WA_TEST_ENABLED='true';
   const m=event('MENU');await send(m);await send(m);assert.equal(outgoing.length,1);
   assert.match(outgoing[0].text.body,/Burger/);assert.doesNotMatch(outgoing[0].text.body,/Pizza/);

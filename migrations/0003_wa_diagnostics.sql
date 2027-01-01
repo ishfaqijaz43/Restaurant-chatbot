@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS wa_diagnostics (
+  stage TEXT PRIMARY KEY,
+  total INTEGER NOT NULL DEFAULT 0,
+  last_seen INTEGER NOT NULL
+);
